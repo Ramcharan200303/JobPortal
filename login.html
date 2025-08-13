@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Portal - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.20.15/babel.min.js"></script>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-100 to-gray-100">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        function LoginPage() {
+            const [isLogin, setIsLogin] = React.useState(true);
+            const [formData, setFormData] = React.useState({
+                email: '',
+                password: '',
+                name: '',
+                confirmPassword: ''
+            });
+            const [errors, setErrors] = React.useState({});
+            const [showPassword, setShowPassword] = React.useState(false);
+            const [isLoading, setIsLoading] = React.useState(false);
+            const [passwordStrength, setPasswordStrength] = React.useState('');
+
+            const validateInput = (name, value) => {
+                const newErrors = { ...errors };
+                
+                if (name === 'email') {
+                    if (!value) newErrors.email = 'Email is required';
+                    else if (!/\S+@\S+\.\S+/.test(value)) newErrors.email = 'Invalid email format';
+                    else delete newErrors.email;
+                }
+                
+                if (name === 'password') {
+                    if (!value) newErrors.password = 'Password is required';
+                    else if (value.length < 6) newErrors.password = 'Password must be at least 6 characters';
+                    else delete newErrors.password;
+
+                    // Password strength (simple demo)
+                    if (value.length < 6) setPasswordStrength('Weak');
+                    else if (value.length < 10) setPasswordStrength('Medium');
+                    else setPasswordStrength('Strong');
+                }
+                
+                if (name === 'name' && !isLogin) {
+                    if (!value) newErrors.name = 'Name is required';
+                    else delete newErrors.name;
+                }
+                
+                if (name === 'confirmPassword' && !isLogin) {
+                    if (value !== formData.password) newErrors.confirmPassword = 'Passwords do not match';
+                    else delete newErrors.confirmPassword;
+                }
+                
+                setErrors(newErrors);
+            };
+
+            const handleInputChange = (e) => {
+                const { name, value } = e.target;
+                setFormData({ ...formData, [name]: value });
+                validateInput(name, value);
+            };
+
+            const togglePasswordVisibility = () => {
+                setShowPassword(!showPassword);
+            };
+
+            const validateForm = () => {
+                const newErrors = {};
+                if (!formData.email) newErrors.email = 'Email is required';
+                else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Invalid email format';
+                if (!formData.password) newErrors.password = 'Password is required';
+                else if (formData.password.length < 6) newErrors.password = 'Password must be at least 6 characters';
+                
+                if (!isLogin) {
+                    if (!formData.name) newErrors.name = 'Name is required';
+                    if (formData.password !== formData.confirmPassword) 
+                        newErrors.confirmPassword = 'Passwords do not match';
+                }
+                
+                setErrors(newErrors);
+                return Object.keys(newErrors).length === 0;
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (validateForm()) {
+                    setIsLoading(true);
+                    console.log(isLogin ? 'Login attempt:' : 'Signup attempt:', formData);
+                    // Simulate backend delay
+                    setTimeout(() => {
+                        setIsLoading(false);
+                        alert('Success! (Demo only - replace with real backend)');
+                    }, 1000);
+                }
+            };
+
+            return (
+                <div className="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md transform transition-all duration-300 scale-100 hover:scale-[1.02]">
+                    <h2 className="text-3xl font-bold text-center mb-6 text-gray-800">
+                        {isLogin ? 'Login' : 'Sign Up'}
+                    </h2>
+                    
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        {!isLogin && (
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700">Name</label>
+                                <input
+                                    type="text"
+                                    name="name"
+                                    value={formData.name}
+                                    onChange={handleInputChange}
+                                    className="mt-1 w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all duration-200 hover:border-purple-400"
+                                    placeholder="Enter your name"
+                                    aria-required="true"
+                                />
+                                {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+                            </div>
+                        )}
+                        
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Email</label>
+                            <input
+                                type="email"
+                                name="email"
+                                value={formData.email}
+                                onChange={handleInputChange}
+                                className="mt-1 w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all duration-200 hover:border-purple-400"
+                                placeholder="Enter your email"
+                                aria-required="true"
+                            />
+                            {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+                        </div>
+                        
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700">Password</label>
+                            <div className="relative">
+                                <input
+                                    type={showPassword ? 'text' : 'password'}
+                                    name="password"
+                                    value={formData.password}
+                                    onChange={handleInputChange}
+                                    className="mt-1 w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all duration-200 hover:border-purple-400"
+                                    placeholder="Enter your password"
+                                    aria-required="true"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={togglePasswordVisibility}
+                                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-sm text-gray-600 hover:text-purple-600 transition-colors duration-200"
+                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                >
+                                    {showPassword ? 'Hide' : 'Show'}
+                                </button>
+                            </div>
+                            {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password}</p>}
+                            {formData.password && <p className="text-sm mt-1 text-gray-600">Strength: {passwordStrength}</p>}
+                        </div>
+                        
+                        {!isLogin && (
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700">Confirm Password</label>
+                                <div className="relative">
+                                    <input
+                                        type={showPassword ? 'text' : 'password'}
+                                        name="confirmPassword"
+                                        value={formData.confirmPassword}
+                                        onChange={handleInputChange}
+                                        className="mt-1 w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all duration-200 hover:border-purple-400"
+                                        placeholder="Confirm your password"
+                                        aria-required="true"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={togglePasswordVisibility}
+                                        className="absolute inset-y-0 right-0 pr-4 flex items-center text-sm text-gray-600 hover:text-purple-600 transition-colors duration-200"
+                                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                    >
+                                        {showPassword ? 'Hide' : 'Show'}
+                                    </button>
+                                </div>
+                                {errors.confirmPassword && <p className="text-red-500 text-sm mt-1">{errors.confirmPassword}</p>}
+                            </div>
+                        )}
+                        
+                        <button
+                            type="submit"
+                            disabled={isLoading}
+                            className="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition-all duration-200 transform hover:scale-[1.03] shadow-md hover:shadow-lg disabled:opacity-50"
+                        >
+                            {isLoading ? 'Processing...' : (isLogin ? 'Login' : 'Sign Up')}
+                        </button>
+                    </form>
+                    
+                    {isLogin && (
+                        <p className="mt-3 text-center text-sm">
+                            <button className="text-purple-600 hover:underline transition-colors duration-200" onClick={() => alert('Forgot password? (Demo only)')}>
+                                Forgot Password?
+                            </button>
+                        </p>
+                    )}
+                    
+                    <div className="flex justify-center gap-2 mt-4">
+                        <button className="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700" onClick={() => alert('Login with Google (Demo)')}>Google</button>
+                        <button className="bg-blue-800 text-white px-3 py-1 rounded hover:bg-blue-900" onClick={() => alert('Login with LinkedIn (Demo)')}>LinkedIn</button>
+                    </div>
+                    
+                    <p className="mt-5 text-center text-sm text-gray-600">
+                        {isLogin ? "Don't have an account?" : 'Already have an account?'}
+                        <button
+                            onClick={() => {
+                                setIsLogin(!isLogin);
+                                setFormData({ email: '', password: '', name: '', confirmPassword: '' });
+                                setErrors({});
+                                setShowPassword(false); // Reset visibility
+                            }}
+                            className="ml-1 text-purple-600 hover:underline transition-colors duration-200"
+                        >
+                            {isLogin ? 'Sign Up' : 'Login'}
+                        </button>
+                    </p>
+                    <p className="mt-3 text-center text-sm">
+                        <a href="./index.html" className="text-purple-600 hover:underline transition-colors duration-200">
+                            Back to Home
+                        </a>
+                    </p>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<LoginPage />, document.getElementById('root'));
+    </script>
+</body>
+</html>
